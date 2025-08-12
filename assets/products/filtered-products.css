@@ -1,0 +1,126 @@
+/* Base */
+body {
+  font-family: "Poppins", sans-serif;
+  background-color: #f8f9fa;
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  text-align: center;
+  margin: 30px 0;
+  font-size: 2rem;
+  color: #00796b;
+}
+
+/* Products Grid */
+.Products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 25px;
+  padding: 20px 40px;
+  max-width: 1200px;
+  margin: auto;
+}
+
+/* Product Card */
+.product {
+  background: white;
+  border-radius: 15px;
+  padding: 15px;
+  text-align: center;
+  box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.product:hover {
+  transform: translateY(-5px);
+  box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* Product Thumbnail */
+.product img.thumbnails {
+  width: 100%;
+  height: auto;
+  max-width: 150px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  transition: transform 0.3s ease;
+}
+
+.product:hover img.thumbnails {
+  transform: scale(1.05);
+}
+
+/* Product Name */
+.product h5 {
+  color: #00796b;
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+}
+
+/* Price Labels */
+.Tesco,
+.Sainsburys,
+.Morrisons {
+  font-weight: 500;
+  color: #444;
+}
+
+.product-price {
+  color: #004d40;
+  font-weight: 600;
+}
+
+/* Quantity & Button */
+.attibute-qty {
+  margin-top: 10px;
+}
+
+.units-qty {
+  font-size: 0.9rem;
+  margin-right: 5px;
+}
+
+.attibute-qty input {
+  width: 50px;
+  padding: 5px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  text-align: center;
+  font-size: 0.9rem;
+  margin-right: 5px;
+}
+
+/* Add to Basket Button */
+.btn-add-to-basket {
+  background-color: #00796b;
+  color: white;
+  padding: 7px 15px;
+  border: none;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-add-to-basket:hover {
+  background-color: #004d40;
+  transform: translateY(-2px);
+}
+
+.btn-add-to-basket span {
+  font-weight: 500;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 600px) {
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  .Products {
+    padding: 15px;
+    gap: 15px;
+  }
+}

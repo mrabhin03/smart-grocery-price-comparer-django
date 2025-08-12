@@ -1,0 +1,285 @@
+{% extends 'home.html' %}
+
+{% block content %}
+{%load static%}
+
+<div id="editor-option">
+    <div>
+        <div><h2>Change Price</h2></div>
+        <div style="gap: 10px; display: flex;flex-direction: column;">
+            <label>
+                <span>Expire Date</span>
+                <input type="date" id="ChangeExpiredate">
+            </label>
+             
+            <label>
+                <span>How many times coupon can be used</span>
+                <input type="number" id="ChangeTotalTimes">
+            </label>
+        </div>
+        <div>
+            <button onclick="editCoupon(0,0,0)">Cancel</button>
+            <button id="saveChangesCoupon">Save</button>
+        </div>
+    </div>
+</div>
+<div id="new-option">
+    <div>
+        <div><h2>Add new Coupon</h2></div>
+        <div>
+            <label >
+                <span>Product Name</span>
+                
+                <select name="theproduct" id="theproduct">
+                    {% for pr in allproducts %}
+                    <option value="{{pr.id}}">{{pr}}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Coupon Code</span>
+                <span class="Coupon_Code_Generate">
+                    <input onkeyup="checkExist(this)" onchange="checkExist(this)" type="text" id="couponCode" value="{{NewCode}}" placeholder="Enter the Coupon Code"><button onclick="generate_coupon_code()">Generate</button>
+                </span>
+                <span id="NotAv" style="color: red;"></span>
+            </label>
+            <label>
+                <span>Expire Date</span>
+                <input type="date" id="Expiredate">
+            </label>
+            <label>
+                <span>Discount</span>
+                <input type="number" id="DiscountValue" value="10">
+            </label>
+            <label>
+                <span>Discount Type</span>
+                <select name="" id="DiscountType">
+                    <option value="%">%</option>
+                    <option value="£">£</option>
+                </select>
+            </label>
+            <label>
+                <span>Uses Available</span>
+                <input type="number" id="Usage" value="1">
+            </label>
+        </div>
+        <div>
+            <button onclick="addCoupon(0)">Cancel</button>
+            <button id="addCouponV">Save</button>
+        </div>
+    </div>
+</div>
+<div class="products-section">
+    <div class="header-Title">
+        <button style="opacity: 0;" class="add-product-btn">➕ Add Coupon</button>
+        <h2>Coupon Details</h2>
+        <button class="add-product-btn" onclick="addCoupon('{{marketId}}')">➕ Add Coupon</button>
+    </div>
+    <table class="product-table">
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Product Name</th>
+        <th>Coupon Code</th>
+        <th>Expire Date</th>
+        <th>Discount</th>
+        <th>Usage</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+        {% for Coupon in Coupons %}
+            {% ifchanged Coupon.status_order %}
+                {% if Coupon.status_order != 1  %}
+                    <tr>
+                        <td colspan="7"><hr>{% if Coupon.status_order == -1 %} <span style="padding: 5px 10px; color: white; background-color: red; border-radius: 10px;">Archived</span> {% elif  Coupon.status_order == 0 %} <span style="padding: 5px 10px; color: white; background-color: rgb(192, 213, 28); border-radius: 10px;">Expired</span> {% endif %} <hr></td>
+                    </tr>
+                {% endif %}
+            {% endifchanged  %}
+      <tr>
+        <td><img src="{{Coupon.product.thumbnail.url}}" style="width: 70px;" alt="Product" class="product-img"></td>
+        <td>{{Coupon.product.name}}</td>
+        <td >{{Coupon.code}}</td>
+        <td id="ExpD">{{Coupon.expire_date}}</td>
+        <td >{{Coupon.discount}}{{Coupon.discount_type}}</td>
+        <td id="StockD">
+            {% if Coupon.used == Coupon.total_usages %}
+            <span style="color: rgb(255, 255, 255);background-color: rgba(193, 49, 30, 0.574); border-radius: 10px; padding: 5px 10px;">Ended</span>
+            {% else %}
+            {{Coupon.used}} out of {{Coupon.total_usages}}
+            {% endif %}
+        </td>
+        <td>
+            {% if Coupon.status_order != -1 %}
+                <button class="edit-btn" onclick="editCoupon('{{Coupon.coupon_id}}','{{Coupon.used}}','{{Coupon.total_usages}}','{{Coupon.NewDate}}')">Edit</button>
+                <button class="delete-btn" onclick="deleteCoupon('{{Coupon.coupon_id}}',2)">Delete</button>
+            {% else %}
+                <button class="delete-btn" style="background-color: rgb(8, 168, 8);" onclick="deleteCoupon('{{Coupon.coupon_id}}',1)">Recover</button>
+            {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+    document.getElementById("coupons").classList.add("selected");
+    function editCoupon(editCouponid,used,totaluse,expDatev){
+        let edit=document.getElementById("editor-option");
+        if(edit.classList.contains("editopen")){
+            edit.classList.remove("editopen")
+        }else{
+            edit.classList.add("editopen")
+            let TotalTimes=document.getElementById("ChangeTotalTimes")
+            let Expdate=document.getElementById("ChangeExpiredate")
+            TotalTimes.value=totaluse;
+            Expdate.value=expDatev;
+            document.getElementById("saveChangesCoupon").addEventListener("click",(el)=>{
+                let Timesvalue=TotalTimes.value;
+                let Evalue=Expdate.value;
+
+                if(Evalue==''){
+                    Evalue=new Date().toISOString().split("T")[0];
+                }
+
+                if(Timesvalue<used){
+                    alert(`This coupon already used ${used} times!!`)
+                    return
+                }
+                saveValue(editCouponid,Timesvalue,Evalue);
+            })
+        }
+    }
+    function addCoupon(MarketID){
+        let newv=document.getElementById("new-option");
+        if(newv.classList.contains("newopen")){
+            newv.classList.remove("newopen");
+        }else{
+            newv.classList.add("newopen");
+            document.getElementById("Expiredate").value=new Date().toISOString().split("T")[0];
+
+            document.getElementById("addCouponV").addEventListener("click",(el)=>{
+                let productid=document.getElementById("theproduct").value
+                let couponCode=document.getElementById("couponCode").value
+                let expDate=document.getElementById("Expiredate").value
+                let DiscountValue=document.getElementById("DiscountValue").value
+                let DiscountType=document.getElementById("DiscountType").value
+                let Usage=document.getElementById("Usage").value
+
+                if(couponCode.trim()==""){
+                    alert("Empty coupon Code")
+                }
+                if(expDate==''){
+                    expDate=new Date().toISOString().split("T")[0];
+                }
+                if(DiscountValue.trim()=="" || DiscountValue=="0"){
+                    if(!confirm("Do you want to continue with empty Discount?")){
+                        return
+                    }
+                    DiscountValue=0
+                }
+                if(Usage.trim()=="" || Usage=="0"){
+                    if(!confirm("Do you want to continue with 0 Usage?")){
+                        return
+                    }
+                    Usage=0
+                }
+                if(!CodeAv){
+                    alert("Coupon Code already Exists")
+                    return
+                }
+                createValue(MarketID,productid,couponCode,expDate,DiscountValue,DiscountType,Usage)
+                
+
+
+                // newv.classList.remove("newopen");
+                // addValue(value,productid,productprice);
+                // window.location.reload()
+            })
+        }
+    }
+    function createValue(MarketID,productid,couponCode,expDate,DiscountValue,DiscountType,Usage){
+        fetch(`CouponCodeManage?Mode=1&MarketID=${MarketID}&productid=${productid}&couponCode=${couponCode}&expDate=${expDate}&DiscountValue=${DiscountValue}&DiscountType=${DiscountType}&Usage=${Usage}`)
+        .then(response => response.json())
+        .then(data => {
+            window.location.reload()
+        })
+        .catch(error => {
+            console.error("Error:", error);
+        });
+    }
+
+    function saveValue(Couponid,Timesvalue,Evalue){
+        fetch(`CouponCodeManage?Mode=2&Couponid=${Couponid}&Timesvalue=${Timesvalue}&Evalue=${Evalue}`)
+        .then(response => response.json())
+        .then(data => {
+            window.location.reload()
+        })
+        .catch(error => {
+            console.error("Error:", error);
+        });
+    }
+
+
+    function deleteTheCoupon(couponID,Status){
+        fetch(`CouponCodeManage?Mode=3&couponID=${couponID}&Status=${Status}`)
+        .then(response => response.json())
+        .then(data => {
+            alert(data.message)
+            window.location.reload()
+        })
+        .catch(error => {
+            console.error("Error:", error);
+        });
+    }
+    function deleteCoupon(couponID,Status){
+        msg="Are you sure u want to delete this coupon?"
+        if(Status==1){
+            msg="Are you sure u want to recover this coupon?"
+        }
+        if(confirm(msg)){
+            deleteTheCoupon(couponID,Status)
+        }
+    }
+
+
+    function generate_coupon_code(){
+        let out=document.getElementById("couponCode");
+        fetch(`CouponCodeManage?Mode=5`)
+        .then(response => response.json())
+        .then(data => {
+            out.value=data.Code
+        })
+        .catch(error => {
+            console.error("Error:", error);
+        });
+    }
+
+    let checkTimer
+    let CodeAv=true;
+    function checkExist(object){
+        let cCode=object.value;
+        clearTimeout(checkTimer);
+        CodeAv=false;
+        checkTimer = setTimeout(() => {
+            let NotAv=document.getElementById("NotAv")
+            fetch(`CouponCodeManage?Mode=6&couponCode=${cCode}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.CodeExist=="Available"){
+                    NotAv.innerHTML=""
+                    CodeAv=true;
+                }else{
+                    NotAv.innerHTML=data.CodeExist
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+            });
+        }, 500);
+        
+    }
+</script>
+
+{% endblock %}

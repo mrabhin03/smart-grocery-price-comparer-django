@@ -1,0 +1,164 @@
+{% extends 'home.html' %}
+
+{% block content %}
+{%load static%}
+<script>
+    let ProductEmpty=true;
+    let CostMonitor=[];
+</script>
+{% if allproducts %}
+<script>
+    ProductEmpty=false;
+</script>
+{% endif %}
+<div id="editor-option">
+    <div>
+        <div><h2>Change Price</h2></div>
+        <div>
+            <input type="number" id="newprice" placeholder="Enter the new price">
+        </div>
+        <div>
+            <button onclick="editPrice(0,0,0)">Cancel</button>
+            <button id="savePrice">Save</button>
+        </div>
+    </div>
+</div>
+<div id="new-option" >
+    <div>
+        <div><h2>Add new Product price</h2></div>
+        <div>
+            <label >
+                <span>Product Name</span>
+                <select name="theproduct" id="theproduct">
+                    {% for pr in allproducts %}
+                    <option value="{{pr.id}}">{{pr}}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Product Price</span>
+                <input type="number" id="addnewprice" value="0" placeholder="Enter the new price">
+            </label>
+        </div>
+        <div>
+            <button onclick="addPrice(0)">Cancel</button>
+            <button id="addPrice">Save</button>
+        </div>
+    </div>
+</div>
+<div class="products-section">
+    <div class="header-Title">
+        <button style="opacity: 0;" class="add-product-btn">➕ Add Price</button>
+        <h2>Products Price</h2>
+        <button class="add-product-btn" onclick="addPrice('{{marketId}}')">➕ Add Price</button>
+    </div>
+    <table class="product-table">
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Product Name</th>
+        <th>Category</th>
+        <th>Price (£)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+        {% if MarketPrices %}
+            {% for MarketPrice in MarketPrices %}
+            <script>
+                CostMonitor[`{{MarketPrice.Price_id}}`]=`{{MarketPrice.price}}`
+            </script>
+            <tr>
+                <td><img src="{{MarketPrice.product.thumbnail.url}}" alt="Product" class="product-img"></td>
+                <td>{{MarketPrice.product.name}}</td>
+                <td>{{MarketPrice.product.category}}</td>
+                <td id="priceD">£{{MarketPrice.price|floatformat:2}}</td>
+                <td>
+                    <button id="editbuttonPrice" class="edit-btn" onclick="editPrice('{{MarketPrice.price}}','{{MarketPrice.Price_id}}',this)">Edit</button>
+                    <button class="delete-btn" onclick="deleteMarketPrice('{{MarketPrice.Price_id}}')">Delete</button>
+                </td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr><td colspan="5">No product</td></tr>
+        {% endif %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+    document.getElementById("products").classList.add("selected");
+    function editPrice(Price,PID,object){
+        let edit=document.getElementById("editor-option");
+        if(edit.classList.contains("editopen")){
+            edit.classList.remove("editopen")
+        }else{
+            edit.classList.add("editopen")
+            let inputBox=document.getElementById("newprice")
+            inputBox.value=CostMonitor[PID];
+            document.getElementById("savePrice").onclick = function (){
+                let value=CostMonitor[PID]=inputBox.value;
+                object.parentNode.parentNode.querySelector("#priceD").innerHTML=`£${value}`;
+                edit.classList.remove("editopen");
+                saveValue(value,PID);
+            }
+        }
+    }
+    function saveValue(price,PID){
+        fetch(`ManageMarketPrice?Mode=2&pid=${PID}&price=${price}`)
+        .then(response => response.json())
+        .then(data => {
+            // window.location.reload()
+        })
+        .catch(error => {
+            console.error("Error:", error);
+        });
+    }
+    function addPrice(value){
+        let newv=document.getElementById("new-option");
+        if(newv.classList.contains("newopen")){
+            newv.classList.remove("newopen");
+        }else{
+            if(ProductEmpty){
+                alert("No More products to add")
+                return
+            }
+            newv.classList.add("newopen");
+            document.getElementById("addPrice").addEventListener("click",(el)=>{
+                let productid=document.getElementById("theproduct").value
+                let productprice=document.getElementById("addnewprice").value
+                console.log(productprice)
+                // newv.classList.remove("newopen");
+                addValue(value,productid,productprice);
+                // window.location.reload()
+            })
+        }
+    }
+    function addValue(Marketid,productid,productprice){
+        fetch(`ManageMarketPrice?Mode=1&Marketid=${Marketid}&productid=${productid}&productprice=${productprice}`)
+        .then(response => response.json())
+        .then(data => {
+            window.location.reload()
+        })
+        .catch(error => {
+            console.error("Error:", error);
+        });
+    }
+    function deleteValue(Marketid){
+        fetch(`ManageMarketPrice?Mode=3&Marketid=${Marketid}`)
+        .then(response => response.json())
+        .then(data => {
+            window.location.reload()
+        })
+        .catch(error => {
+            console.error("Error:", error);
+        });
+    }
+    function deleteMarketPrice(Marketid){
+        if(confirm("Are you sure u want to delete the product?")){
+            deleteValue(Marketid)
+        }
+    }
+</script>
+
+{% endblock %}

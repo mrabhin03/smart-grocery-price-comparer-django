@@ -1,0 +1,74 @@
+{% extends 'base_layout.html' %}
+{% load static %}
+
+
+{% block content %}
+
+<head>
+    <meta charset="utf-8">
+    <title>Basket</title>
+    <link rel="stylesheet" href="{% static 'basket/basket-page.css' %}?v={% now 'U' %}">
+</head>
+{% if data_count == 0 %}
+
+<h2>No History found</h2>
+
+
+{% else %}
+<div id="main_body">
+    <div class="heading-basket">
+        <h1>Checkout History</h1>
+    </div>
+    <div class="col-sm-8 col-sm-offset-2">
+        <table class="table">
+            <tr>
+                <th>SI No</th>
+                <th>Created date</th>
+                <th>Total Items</th>
+                <th>Total Price</th>
+                <th></th>
+            </tr>
+            {% for basket in baskets %}
+            <tr id="product-{{item.product.id}}" class="{{item.id}}">
+                <td>{{basket.si}}</td>
+                <td>{{basket.created_on}} </td>
+                <td>{% if basket.counts != 0 %}{{basket.counts}} {% else %}---{% endif %}</td>
+                <td>
+                    {% if basket.totalCost < 0 or basket.counts == 0 %} 
+                        --- 
+                    {% else %} 
+                        {% if basket.totalCost == basket.discount %}
+                            £{{basket.totalCost|floatformat:2}}
+                        {% else %}
+                            <s style="color: #999;font-weight: 700;">
+                                £{{basket.totalCost|floatformat:2}}
+                            </s></b>
+                            <b style="margin-left: 10px;">
+                            {% if basket.discount|floatformat:2 <= 0 %}
+                                Free
+                            {% else %}
+                                £{{basket.discount|floatformat:2}}
+                            {% endif %}
+                        {% endif %} 
+                    {% endif %} 
+                </td>
+
+                <td style="font-size: 15px;padding: 2px;max-width: fit-content;">
+                    <a href="{% url 'basket:basket' %}?bask={{basket.id}}" style="text-decoration: none;white-space: nowrap; background-color: #e75c3d;color: white; padding: 6px 10px;border-radius: 5px;">View</a>
+                </td>
+
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    <script src="{% static 'basket/basket.js' %}?v={% now 'U' %}"></script>
+    <script>
+        // callme()
+    </script>
+</div>
+
+{% endif %}
+<script>
+    document.getElementById("hir").classList.add("selected");
+</script>
+{% endblock %}

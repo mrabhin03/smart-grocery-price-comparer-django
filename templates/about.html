@@ -1,0 +1,19 @@
+{% extends 'base_layout.html' %}
+
+{% block content %}
+<div style="background-color: rgba(0, 255, 140, 0.227); max-width: fit-content; padding: 30px;margin: 20px auto;border-radius: 10px;">
+    <h1>Created by Abhin</h1>
+    <pre><span class="about-content" style="font-size: 18px;">
+      SuperMarkIt is a website that uses webscraping code written in Python
+      to compare the prices of grocery products across the UK's leading
+      supermarkets.
+
+      To use the webscraper the SuperUser creates the product and gives it a
+      Category and Name. In this same section the URL for each supermarket
+      is then entered and stored into the database. Once the load-prices.py file
+      is ran it will go through each URL in the database and scrape the prices
+      from each webpage. Erroneous URLs/prices will be flagged in the terminal
+      to the user.
+    </span></pre>
+    </div>
+{% endblock %}

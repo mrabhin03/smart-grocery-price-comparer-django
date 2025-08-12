@@ -1,0 +1,14 @@
+{% extends 'base_layout.html' %}
+{% load static %}
+
+{% block content %}
+    <section class="hero">
+      <div class="site-description">
+        <h2>PRICE COMPARISON!</h2>
+        <p>A webscraper that compares the prices of your shopping basket across the UK's largest supermarkets for students studying in abroad.</p>
+        <br>
+        <a href="{% url 'about' %}" class="tag-about">Find Out More!</a>
+        <a href="{% url 'Markets' %}" class="tag-about">Visit Markets!</a>
+      </div>
+    </section>
+{% endblock %}

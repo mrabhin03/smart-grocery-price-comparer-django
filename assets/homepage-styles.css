@@ -1,0 +1,60 @@
+/* Homepage Styles */
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f8f8;
+  color: #333;
+}
+
+/* Hero section */
+.hero {
+  background: linear-gradient(135deg, #3a7bd5, #3a6073);
+  color: white;
+  padding: 80px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 70vh;
+  height: 100%;
+  text-align: center;
+  background-image: url(hero-homepage.jpg);
+  background-position: top;
+  background-size: cover;
+}
+
+.site-description {
+  max-width: 700px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.site-description h2 {
+  font-size: 2.8rem;
+  margin-bottom: 20px;
+  font-weight: bold;
+}
+
+.site-description p {
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+
+.tag-about {
+  display: inline-block;
+  background-color: #ffcc00;
+  color: #333;
+  padding: 12px 24px;
+  font-weight: bold;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 1rem;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.tag-about:hover {
+  background-color: #ffb700;
+  transform: translateY(-3px);
+}

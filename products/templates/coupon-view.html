@@ -1,0 +1,30 @@
+{% extends 'base_layout.html' %}
+{% load static %}
+
+
+{% block content %}
+<head>
+  <meta charset="utf-8">
+  <title>Coupons</title>
+  <link rel="stylesheet" href="{% static 'products/coupon-page.css' %}?v={% now 'U' %}">
+</head>
+<div class="heading-basket">
+  {% for market in marketDetails %}
+    <div onclick="marketselect(this,'{{market.MarketID}}')" id="image1">
+      <img   src="{{market.Logo.url}}" alt="{{market.MarketName}} Logo">
+      <span>{{market.MarketName}}</span>
+    </div>
+  {% endfor %}
+</div>
+<div class="col-sm-8 col-sm-offset-2" id="coupon-view">
+
+</div>
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script src="{% static 'products/coupon-page.js' %}?v={% now 'U' %}" ></script>
+<script>
+  marketselect(document.getElementById("image1"),'{{marketDetails.0.MarketID}}')
+</script>
+<script>
+    document.getElementById("cou").classList.add("selected");
+  </script>
+{% endblock %}

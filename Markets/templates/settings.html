@@ -1,0 +1,321 @@
+{% extends 'home.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+
+.profile-container {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  max-width: 700px;
+  background: white;
+  margin: 50px auto;
+  padding: 30px 40px;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  font-family: Arial, sans-serif;
+}
+
+.profile-photo {
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+}
+.profile-photo img {
+  width: 150px;
+  height: fit-content;
+  border-radius: 5px;
+  object-fit: cover;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  transition: opacity 0.2s;
+}
+
+.edit-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 28px;
+  color: white;
+  opacity: 0;
+  background: rgba(0,0,0,0.5);
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.profile-photo:hover img {
+  opacity: 0.6;
+}
+.profile-photo:hover .edit-icon {
+  opacity: 1;
+}
+
+.profile-details {
+  flex-grow: 1;
+}
+.profile-info {
+  margin-bottom: 20px;
+}
+.profile-info h2 {
+  margin: 0 0 5px;
+  font-size: 24px;
+  color: #2c3e50;
+}
+.profile-info button {
+  padding: 6px 12px;
+  font-size: 14px;
+  background-color: #2ecc71;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.profile-info button:hover {
+  background-color: #27ae60;
+}
+
+.profile-password button {
+  padding: 8px 15px;
+  font-size: 14px;
+  background-color: #e67e22;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.profile-password button:hover {
+  background-color: #d35400;
+}
+
+.popup-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(4px);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease-in-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.popup {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  text-align: center;
+  width: 350px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  animation: scaleUp 0.2s ease-in-out;
+}
+@keyframes scaleUp {
+  from { transform: scale(0.9); }
+  to { transform: scale(1); }
+}
+.popup img {
+  width: 120px;
+  height: fit-content;
+  border-radius: 5px;
+  object-fit: cover;
+  margin-bottom: 15px;
+}
+.popup input {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+.popup button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 5px;
+  font-size: 14px;
+}
+.btn-cancel {
+  background-color: #e74c3c;
+  color: white;
+}
+.btn-save {
+  background-color: #3498db;
+  color: white;
+}
+</style>
+
+<div class="profile-container">
+  <div class="profile-photo" onclick="openPhotoPopup()">
+    <img src="{{marketDetails.Logo.url}}" alt="Profile Photo" id="profileImage">
+    <span class="edit-icon">✎</span>
+  </div>
+
+  <div class="profile-details">
+    <span style="font-size: 8px;color: #2c3e50;font-weight: 600;">SuperMarket Name</span>
+    <div class="profile-info">
+      <h2 id="profileName">{{marketDetails.MarketName}}</h2>
+      <button id="nameEditBtn" onclick="editName('{{marketDetails.id}}')">Change Name</button>
+    </div>
+    <div class="profile-password">
+      <button onclick="openPasswordPopup()">Change Password</button>
+    </div>
+  </div>
+</div>
+
+<div class="popup-overlay" id="photoPopup">
+  <div class="popup">
+    <h3>Change Photo</h3>
+    <img src="{{marketDetails.Logo.url}}" id="popupProfileImage">
+    <input type="file" accept="image/*" onchange="previewNewPhoto(event)">
+    <div>
+      <button class="btn-cancel" onclick="closePhotoPopup()">Cancel</button>
+      <button class="btn-save" onclick="savePhoto('{{marketDetails.id}}')">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="popup-overlay" id="passwordPopup">
+  <div class="popup">
+    <h3>Change Password</h3>
+    <input type="password" id="newPassword" placeholder="New Password">
+    <input type="password" id="confirmPassword" placeholder="Confirm Password">
+    <div>
+      <button class="btn-cancel" onclick="closePasswordPopup()">Cancel</button>
+      <button class="btn-save" onclick="savePassword('{{marketDetails.id}}')">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function openPhotoPopup(){document.getElementById("photoPopup").style.display="flex";}
+function closePhotoPopup(){document.getElementById("photoPopup").style.display="none";}
+function previewNewPhoto(e){
+  const f=e.target.files[0];
+  if(f){
+    document.getElementById("popupProfileImage").src=URL.createObjectURL(f);
+  }
+}
+function savePhoto(marketID) {
+    const fileInput = document.querySelector('#photoPopup input[type="file"]');
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert("Please select an image first.");
+        return;
+    }
+
+    let formData = new FormData();
+    formData.append('photo', file);
+    formData.append('marketID', marketID);
+    formData.append('Mode', 1);
+    sendToServer(formData,1)
+
+    
+}
+
+function sendToServer(formData,Mode){
+    fetch("{% url 'markets:MarketManage' %}", {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken') 
+        },
+        body: formData
+    })
+    .then(response => {
+        if (!response.ok) throw new Error("Upload failed");
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+          if(Mode==1){
+            document.getElementById("profileImage").src = data.new_photo_url;
+            closePhotoPopup();
+            alert("Photo updated successfully!");
+          }else if(Mode==2){
+            alert("Name updated successfully!");
+          }else if(Mode==3){
+            closePasswordPopup();
+            document.getElementById("newPassword").value=document.getElementById("confirmPassword").value=''
+            alert("password updated successfully!");
+          }
+            return true;
+        } else {
+            alert("Error: " + data.error);
+            return false
+        }
+    })
+    .catch(error => {
+        console.error(error);
+        alert("Something went wrong while uploading.");
+        return false
+    });
+}
+
+
+
+function editName(){
+  const details=document.querySelector(".profile-info");
+  const name=document.getElementById("profileName").textContent;
+  details.innerHTML=`<input placeholder='Enter the SuperMarket Name' type="text" id="nameInput" value="${name}" style="padding:8px;width:70%;border-radius:6px;border:1px solid #ccc;">
+  <button style="background:#3498db;color:white;border:none;border-radius:6px;padding:7px 14px;margin-left:8px;" onclick="saveName('{{marketDetails.id}}')">Save</button>`;
+}
+function saveName(marketID){
+  const newName=document.getElementById("nameInput").value;
+  if(newName.trim()==""){
+    alert("Name is Empty!!")
+    return;
+  }
+  document.querySelector(".profile-info").innerHTML=`<h2 id="profileName">${newName}</h2><button id="nameEditBtn" onclick="editName()">Change Name</button>`;
+  let formData = new FormData();
+    formData.append('marketID', marketID);
+    formData.append('Name', newName);
+    formData.append('Mode', 2);
+    sendToServer(formData,2);
+}
+
+function openPasswordPopup(){document.getElementById("passwordPopup").style.display="flex";}
+function closePasswordPopup(){document.getElementById("passwordPopup").style.display="none";}
+function savePassword(marketID){
+  const n=document.getElementById("newPassword").value;
+  const c=document.getElementById("confirmPassword").value;
+  if(n.length<6){
+    alert("Password must be atleast 6 character!")
+    return
+  }
+  if(!n.trim()||!c.trim()){alert("Please fill all fields");return;}
+  if(n!==c){alert("Passwords do not match");return;}
+  let formData = new FormData();
+  formData.append('marketID', marketID);
+    formData.append('password', n);
+    formData.append('Mode', 3);
+    sendToServer(formData,3)
+}
+
+document.getElementById("settings").classList.add("selected");
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,140 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <!-- <link rel="stylesheet" href="{% static 'banner-styles.css' %}"> -->
+     <link rel="stylesheet" href="{% static 'homepage-styles.css' %}?v={% now 'U' %}">
+     <style>
+      /* Reset and Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Poppins", sans-serif;
+  background-color: #f8f9fa;
+  color: #333;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #00796b, #26a69a);
+  padding: 10px 40px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.15);
+}
+
+/* Logo */
+.logo-image img {
+  width:250px;
+  transition: transform 0.3s ease;
+}
+
+.logo-image img:hover {
+  transform: scale(1.05);
+}
+
+/* Navigation */
+nav ul {
+  display: flex;
+  list-style: none;
+}
+
+nav ul li {
+  position: relative;
+}
+.logo-image h1{
+  margin: 0;
+}
+nav ul li a,
+.logout-link button {
+  text-decoration: none;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+nav ul li a:hover,
+.logout-link button:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+.selected{
+  background-color: rgba(0, 0, 0, 0.375);
+}
+
+/* Logout button */
+.logout-link button {
+  font-family: inherit;
+}
+
+/* Wrapper Content */
+.wrapper {
+  width: 100%;
+  height: 100%;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  header {
+    flex-direction: column;
+    padding: 15px 20px;
+  }
+
+  nav ul {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+}
+
+     </style>
+  </head>
+  <header>
+    <div class="logo-image">
+      <h1><a href="{% url 'home' %}"><img src="{% static 'Supermarket Logo.png'%}" alt="SuperMarkIt"/></a></h1>
+    </div>
+    <nav>
+      <ul>
+        {% if user.is_authenticated and not user.is_superuser %}
+          <li><a id="cat" href="{% url 'products:categories' %}" class="tag-categories-base">Categories</a></li>
+          <li><a id="pro" href="{% url 'products:main' %}" class="tag-products-base">Products</a></li>
+          <li><a id="bas" href="{% url 'basket:basket' %}" class="tag-basket-base">Basket</a></li>
+          <li ><a id="cou" href="{% url 'products:coupon' %}" class="tag-products-base">Coupon</a></li>
+          <li><a id="hir" href="{% url 'basket:history' %}" class="tag-products-base">History</a></li>
+          <li><a id="out" href="{% url 'accounts:logout' %}" class="tag-products-base">Logout</a></li>
+        {% else %}
+          <li><a id="cat" href="{% url 'products:categories' %}" class="tag-categories-base">Categories</a></li>
+          <li><a id="pro" href="{% url 'products:main' %}" class="tag-products-base">Products</a></li>
+          <li><a id="bas" href="{% url 'basket:basket' %}" class="tag-basket-base">Basket</a></li>
+          <li ><a id="cou" href="{% url 'products:coupon' %}" class="tag-products-base">Coupon</a></li>
+          <li><a id="log" href="{% url 'accounts:login' %}" class="tag-login-base">Login</a></li>
+          <li><a id="reg" href="{% url 'accounts:register' %}" class="tag-register-base">Register</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+  <body>
+    <div class="wrapper">
+        {% block content %}
+        {% endblock %}
+    </div>
+  </body>
+</html>

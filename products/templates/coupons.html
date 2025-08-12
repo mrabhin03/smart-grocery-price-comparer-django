@@ -1,0 +1,36 @@
+{% if Coupon_data %}
+<table class="table" style="padding: 5px;">
+  <tr>
+    <th>Product</th>
+    <th>Product Name</th>
+    <th>Marked Price</th>
+    <th>Discount</th>
+    <th>Price</th>
+    <th>Coupon Code</th>
+    <th>Avaiable</th>
+    <th>Expire on</th>
+  </tr>
+  {% for item in Coupon_data %}
+
+  <tr>
+    <td width="150"><a href="/products/categories/{{item.product.category.slug}}"><img src="{{item.product.thumbnail.url}}" class="basket-thumbnails" width="150" height="150" ></a></td>
+    <td>{{item.product.name}}</td>
+    <td style="text-align: center;">£{{item.marked_price|floatformat:2}}</td>
+    <td style="text-align: center;"> {% if item.discount_type == '%' %}
+      {{item.discount|floatformat:2}}%
+      {% else %}
+      £{{item.discount|floatformat:2}}
+      {% endif %}</td>
+    <td><b><s>£{{item.marked_price|floatformat:2}}</s></b><b style="margin-left: 10px;">{% if item.newprice <= 0 %}Free{% else %}£{{item.newprice|floatformat:2}}{% endif %}</b></td>
+    <td style="text-align: center;"><b {% if item.used == item.total_usages %}style="color:red;"{% endif %}>{{item.code}}</b></td>
+    <td style="text-align: center;"><b {% if item.used == item.total_usages %}style="color:red; font-weight: 100;"{% endif %}style="font-weight: 400;">{{item.used}}/{{item.total_usages}}</b></td>
+    <td style="text-align: center;">{{item.expire_date}}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+
+
+{% else %}
+<h2>No Coupons found</h2>
+{% endif %}

@@ -1,0 +1,42 @@
+{% extends 'base_layout.html' %}
+{% load static %}
+
+{% block content %}
+<head>
+  <meta charset="utf-8">
+  <title>Products</title>
+  <link rel="stylesheet" href="{% static 'products/products-page.css' %}?v={% now 'U' %}">
+</head>
+
+  <h1>All Products</h1>
+  <div class="Products">
+
+    {% for product in products %}
+      <div class="product">
+        <div class="InfoGroup">
+          <img src="{{product.thumbnail.url}}" style="width: 150px;"  class="thumbnails">
+          <h5>{{product.name}}</h5>
+        </div>
+        <table>
+              {% if product.MarketDetails %}
+                {% for market in product.MarketDetails %}
+                  <tr><td><span class="Tesco">{{market.name}} </span></td> <td>:</td><td><span class="product-price">£{{market.price|floatformat:2}}</span></td></tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="3" style="color: white;padding: 5px 10px;background-color: rgba(136, 5, 5, 0.73);border-radius: 10px;">Prices not Avaiable</td>
+                </tr>
+              {% endif %}
+          </table>
+        <form class="attibute-qty" action="{% url 'basket:update' product.slug %}" method="GET">
+          <span class="units-qty">Quantity: </span><input type="number" value="{{product.quantity}}" name="quantity" placeholder="1" min="1" max="8" oninput="this.value = Math.abs(this.value)">
+          <button type="submit" class="btn-add-to-basket"><span>Add to Basket</span></button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+  <script>
+    document.getElementById("pro").classList.add("selected");
+  </script>
+  
+{% endblock %}

@@ -1,0 +1,28 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Market Login</title>
+  <link rel="stylesheet" href="{% static 'Market/Market-Login.css' %}">
+</head>
+<body>
+  <div class="login-container">
+    <h2>Market Login</h2>
+    <form method="POST" action="{% url 'markets:login_check' %}">
+        {% csrf_token %}
+      <label for="market_id">Market ID</label>
+      <input type="text" id="MarketID" placeholder="Enter the market id" name="MarketID" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter the password" name="password" required>
+
+      <button type="submit">Login</button>
+    </form>
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+  </div>
+</body>
+</html>

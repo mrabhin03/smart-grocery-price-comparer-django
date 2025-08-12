@@ -1,0 +1,136 @@
+{% extends 'base_layout.html' %}
+{% load static %}
+
+
+{% block content %}
+<head>
+  <meta charset="utf-8">
+  <title>Basket</title>
+  <link rel="stylesheet" href="{% static 'basket/basket-page.css' %}?v={% now 'U' %}">
+</head>
+{% if data_count == 0 %}
+
+<h2>Your basket is currently empty</h2>
+
+
+{% else %}
+
+<div id="main_body">
+{% if not bsk %}
+<div class="use_coupon_main" id="search_body">
+  <p id="coupon_message"></p>
+  <div class="use_coupon" id="coupon_use">
+    <h1>Enter Coupon Code</h1>
+    <input onclick="coupon_message_reset(0,0)" type="text" placeholder="Enter the Code" id="serch_code_value">
+    <div class="Search">
+        <button onclick="usercheck(1,false)">Cancel</button>
+        <button onclick="search_coupon()">Search</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+
+<div class="heading-basket">
+  <h1>Your Basket {% if bsk %} History {% endif %}</h1>
+  {% if not bsk %}
+  <div>
+    <button onclick="usercheck(0,false)">Use Coupon</button>
+    <script>
+      let url=`{% url 'basket:checkout' %}`
+    </script>
+    <button style="background-color: #3d89e7;" onclick="usercheck(0,true,url,'{{basket.id}}')">Checkout</button>
+  </div>
+  {% endif %}
+</div>
+
+<div class="col-sm-8 col-sm-offset-2">
+
+
+<table class="table">
+  <tr>
+    <th>Product</th>
+    <th>Product Name</th>
+    {% for Market in Markets %}
+    <th><a href="/SuperMarket/?Market={{Market.MarketID}}"><span class="market-hdr"><img style=" width: auto;height: 30px;box-shadow: none;" src="{{Market.Logo.url}}" alt="{{Market.MarketName}} Logo"></span></a></th>
+    {% endfor %}
+    <th>Quantity</th>
+    <!-- <th>No of Coupons</th> -->
+    {% if not bsk %}
+    <th></th>
+    <th></th>
+    {% endif %}
+  </tr>
+  {% for item in basket_items %}
+
+  <tr id="product-{{item.product.id}}" class="{{item.id}}">
+    <td width="102"><img src="{{item.product.thumbnail.url}}" class="basket-thumbnails"  ></td>
+    <td style="min-width: 300px;">{{item.product.name}}</td>
+    {% for price in item.PriceValues %}
+    <td>
+      {% if price.Price < 0 %}
+      ---
+      {% else %}
+        {% if price.Coupon == 0 %}£{{ price.Price|floatformat:2 }}{% else %}
+        <b><s>£{{price.Price|floatformat:2}}</s></b><b style="margin-left: 10px;">{% if price.Discount <= 0.00 %}Free{% else %}£{{price.Discount|floatformat:2}}{% endif %} (for {{item.couponCount}} {% if item.couponCount == 1 %}item{% else %}items{% endif %})</b>
+        {% endif %}
+      {% endif %}
+    </td>
+    {% endfor %}
+    <td>{{item.quantity}} </td>
+    <!-- <td>{% if item.couponCount == 0 %} --- {% else %}{{item.couponCount}}{% endif %}</td> -->
+    {% if not bsk %}
+        <script>
+          url1=`{% url 'basket:couponremove' %}?id={{item.id}}`;
+          url2=`{% url 'basket:update' item.product.slug %}?quantity=0`;
+        </script>
+      <td style="font-size: 13px;padding: 2px;max-width: fit-content;">
+        {% if item.coupon != 0 %}
+          <button onclick="urlManage(url1,0)" style="text-decoration: none;cursor: pointer; border: none; white-space: nowrap; background-color: #a92a0e;color: white; padding: 8px 10px;border-radius: 5px;" class="remove-from-basket">Remove Coupon</button>
+          {% else %}
+          No Coupon Used
+          {% endif %}
+      </td>
+    
+    <td  style="font-size: 13px;padding: 2px;max-width: fit-content;">
+      <button onclick="urlManage(url2,2)" style="text-decoration: none;cursor: pointer;white-space: nowrap; background-color: #e75c3d;color: white; border: none; padding: 8px 10px;border-radius: 5px;"  class="remove-from-basket">Remove item</button>
+    </td>
+    {% endif %}
+  </tr>
+  {% endfor %}
+  <tfoot style="font-size: 13px; height: 60px;">
+    <td colspan="2" style=" text-align: center;">Visit SuperMarket</td>
+    {% for Market in Markets %}
+      <td style=" text-align: center;"><a style="text-decoration: none;" href="/SuperMarket/?Market={{Market.MarketID}}">Visit {{Market.MarketName}}</a></td>
+    {% endfor %}
+    <td colspan="3"></td>
+  </tfoot>
+  <tfoot style="height: 60px;">
+    <td>Totals</td>
+    <td></td>
+    {% for market, costs in totalCosts.items  %}
+      <td>
+        {% if costs.0 < 0 %}
+        ---
+        {% else %}
+          {% if costs.0 == costs.1 %}£{{costs.0|floatformat:2}}{% else %}<s style="color: #999;font-weight: 700;">£{{costs.0|floatformat:2}}</s></b><b style="margin-left: 10px;">{% if costs.1|floatformat:2 <= 0 %}Free{% else %}£{{costs.1|floatformat:2}}{% endif %}{% endif %}
+        {% endif %}
+      </td>
+
+    {% endfor %}
+    <td colspan="3"></td>
+  </tfoot>
+</table>
+
+</div>
+<script src="{% static 'basket/basket.js' %}?v={% now 'U' %}"></script>
+<script>
+  // callme()
+</script>
+</div>
+
+{% endif %}
+<script>
+    document.getElementById("bas").classList.add("selected");
+  </script>
+{% endblock %}
