@@ -30,8 +30,8 @@ A **smart, Django-powered web app** to help you compare grocery prices across mu
 1. **Clone the repository**
    ```bash
    git clone https://github.com/mrabhin03/smart-grocery-price-comparer-django.git
-   cd smart-grocery-price-comparer-django
-````
+   cd smart-grocery-price-comparer-django 
+   ```
 
 2. **Apply migrations**
 
@@ -69,7 +69,7 @@ A **smart, Django-powered web app** to help you compare grocery prices across mu
 └── assets/         # CSS, JS, and static files
 ```
 
----
+
 
 ## License
 
